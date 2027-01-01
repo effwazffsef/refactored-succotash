@@ -11,19 +11,15 @@ rem Output: rr_int.dll in this folder, copied to ..\1_run.
 cd /d "%~dp0"
 
 set "VS="
-for %%P in (
-    "C:\Program Files\Microsoft Visual Studio\18\Insiders"
-    "C:\Program Files\Microsoft Visual Studio\18\Professional"
-    "C:\Program Files\Microsoft Visual Studio\2022\Community"
-    "C:\Program Files\Microsoft Visual Studio\2022\Enterprise"
-    "C:\Program Files\Microsoft Visual Studio\2022\Professional"
-) do if not defined VS if exist "%%~P\VC\Auxiliary\Build\vcvars64.bat" set "VS=%%~P"
+if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" (
+    for /f "usebackq tokens=*" %%i in ("%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath) do set "VS=%%i"
+)
 if not defined VS (
-    echo [ERROR] vcvars64.bat not found - edit the VS detection above.
-    pause
+    echo [ERROR] VS not found via vswhere.
     exit /b 1
 )
 call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul
+if errorlevel 1 ( echo VCVARS_FAIL & exit /b 1 )
 if errorlevel 1 ( echo VCVARS_FAIL & exit /b 1 )
 
 set "CFLAGS=/nologo /Brepro /O2 /D_CRT_SECURE_NO_WARNINGS /W3 /MT"
