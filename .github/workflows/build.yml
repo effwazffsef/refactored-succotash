@@ -18,6 +18,18 @@ jobs:
         with:
           arch: x64
 
+      - name: Patch build_int.bat VS detection
+        shell: cmd
+        working-directory: 2_src_port
+        run: |
+          powershell -NoProfile -Command ^
+            "$p='build_int.bat'; $c=Get-Content $p -Raw; ^
+             $vswhere='C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'; ^
+             $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath; ^
+             Write-Host 'VS FOUND:' $vs; ^
+             $c = $c -replace '(?s)set \"VS=.*?call \"%VS%\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul', \"set \\\"VS=$vs\\\"rncall \\\"%VS%\\VC\\Auxiliary\\Build\\vcvars64.bat\\\" >nul\"; ^
+             Set-Content $p $c -Encoding ASCII"
+
       - name: Build DLL
         shell: cmd
         working-directory: 2_src_port
