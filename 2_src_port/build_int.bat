@@ -15,6 +15,7 @@ for %%P in (
     "C:\Program Files\Microsoft Visual Studio\18\Insiders"
     "C:\Program Files\Microsoft Visual Studio\18\Professional"
     "C:\Program Files\Microsoft Visual Studio\2022\Community"
+    "C:\Program Files\Microsoft Visual Studio\2022\Enterprise"
     "C:\Program Files\Microsoft Visual Studio\2022\Professional"
 ) do if not defined VS if exist "%%~P\VC\Auxiliary\Build\vcvars64.bat" set "VS=%%~P"
 if not defined VS (
