@@ -1,0 +1,37 @@
+name: Build RobRunCheat
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build DLL
+        shell: cmd
+        working-directory: 2_src_port
+        run: call build_int.bat
+
+      - name: Build Launcher
+        shell: cmd
+        working-directory: 2_src_port
+        run: call build_safe.bat
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: robrun-cheat
+          path: |
+            1_run/*.dll
+            1_run/*.exe
